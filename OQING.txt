@@ -1,0 +1,9 @@
+XCODE: File > New > Project > Multiplatform > App, nomi RPG.
+1. RPGApp.swift o'rniga shu fayldagini qo'ying, ichidagi IP manzilni yozing.
+2. www papkasini loyihaga sudrang va "Create folder references" (ko'k papka) tanlang.
+3. Info: App Transport Security Settings > Allows Local Networking = YES.
+   iPhone uchun: Privacy - Local Network Usage Description qo'shing.
+   Mac uchun: Signing & Capabilities > App Sandbox > Outgoing Connections.
+4. Run.
+ONLAYN: Mac'da shu papkada:  npm i ws && node server.js
+O'yinni yangilash: www ichidagi fayllarni almashtiring.
