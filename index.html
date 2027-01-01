@@ -67,7 +67,7 @@ const cv=$('c'),g=cv.getContext('2d');
 const img=new Image();img.src='hero.png';const idle=new Image();idle.src='idle.png';
 // xarita: 0 o't, 1 yo'l, 2 suv, 3 daraxt, 4 uy. r=0 eng pastki qator
 const map=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>0));
-function fill(a,b,c,d,t){for(let r=c;r<=d;r++)for(let x=a;x<=b;x++)map[r][x]=t}
+function fill(a,b,c,d,t){for(let r=Math.max(0,c);r<=Math.min(ROWS-1,d);r++)for(let x=Math.max(0,a);x<=Math.min(COLS-1,b);x++)if(map[r])map[r][x]=t}
 fill(4,59,2,30,0);fill(20,44,49,62,0);fill(5,13,33,41,2);
 fill(31,32,6,56,1);fill(8,55,15,16,1);fill(10,53,24,25,1);fill(9,56,6,7,1);fill(22,41,9,14,1);
 for(const c of[8, 15, 22, 37, 44, 51])fill(c+1,c+2,17,18,1);
@@ -99,7 +99,7 @@ for(let i=0;i<6500;i++){const c=1+(R()*190|0),r=1+(R()*158|0),forest=r>=34&&r<15
 // O'rmon so'qmoqlari: g'orlar orasida burama yo'llar.
 function forestTrail(a,b,seed){let k=seed,rand=()=>((k=(k*16807)%2147483647)/2147483647),steps=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))*3,x=a[0],y=a[1];for(let i=0;i<=steps;i++){const t=i/steps,tx=a[0]+(b[0]-a[0])*t,ty=a[1]+(b[1]-a[1])*t;x+=(tx-x)*.55+(rand()-.5)*.7;y+=(ty-y)*.55+(rand()-.5)*.7;for(let w=-1;w<=1;w++)for(let h=-1;h<=1;h++){const c=Math.round(x)+w,r=Math.round(y)+h;if(r>33&&r<159&&c>1&&c<191&&map[r]?.[c]!==undefined)map[r][c]=1}}}
 // zindonlar: devorli toshloq maydon, janubida eshik
-const DUN=[[12,45],[48,66],[75,42],[100,68],[117,45],[140,45],[165,65],[180,95],[145,115],[170,140],[110,130],[78,115],[92,150],[130,85],[155,15],[178,25],[130,155],[90,15],[65,135],[185,125]];
+const DUN=[[12,45],[48,66],[75,42],[100,68],[117,45],[140,45],[165,65],[180,95],[145,115],[170,140],[110,130],[78,115],[92,150],[130,85],[155,15],[178,25],[130,151],[90,15],[65,135],[185,125]];
 for(let i=1;i<DUN.length;i++)forestTrail(DUN[i-1],DUN[i],700+i*31);
 for(const[c,r]of DUN){fill(c-8,c+8,r-8,r+7,0);fill(c-6,c+6,r-5,r+5,7);fill(c-5,c+5,r-4,r+4,0);fill(c-1,c+1,r-5,r-5,0)}
 // dunyo koordinatasi: y pastga o'sadi
