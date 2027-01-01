@@ -75,7 +75,7 @@ for(const c of[11, 19, 41, 49])fill(c+1,c+2,26,26,1);
 for(const c of[8, 15, 45, 52])fill(c+1,c+2,8,8,1);
 // ichki daraxtlar: bir-biridan kamida 5 katak uzoqda
 {let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,put=[],keep=[[26,35],[38,37],[25,42],[39,43],[36,40],[32,14]];
-for(let i=0;i<6000;i++){const c=2+(R()*60|0),r=34+(R()*44|0);
+for(let i=0;i<6000;i++){const c=2+(R()*60|0),r=34+(R()*30|0);
 if(map[r]?.[c]!==0||(c>=20&&c<=44&&r>=48)||(c>=4&&c<=14&&r>=32&&r<=42)||(c>=29&&c<=34))continue;
 if(keep.some(([a,b])=>Math.abs(a-c)<3&&Math.abs(b-r)<3)||put.some(([a,b])=>Math.hypot(a-c,b-r)<5.8))continue;
 put.push([c,r]);map[r][c]=3}}
@@ -83,8 +83,8 @@ put.push([c,r]);map[r][c]=3}}
 // shimoliy devor (5), yo'l ustida darvoza
 const WR=32;for(let c=1;c<63;c++)map[WR][c]=c==31||c==32?1:5;
 // ---------- o'rmon yo'li va shahar ----------
-for(let c=1;c<63;c++){map[63][c]=0;map[64][c]=map[72][c]=3;map[80][c]=5}
-for(let r=64;r<112;r++)map[r][0]=map[r][63]=3;fill(0,63,111,111,3);
+for(let c=1;c<63;c++){map[63][c]=0;map[64][c]=0;map[72][c]=0;map[80][c]=5}
+for(let r=64;r<112;r++){map[r][0]=0;map[r][63]=0}fill(0,63,111,111,0);
 for(const q of[[31,32,56,60],[10,32,60,61],[10,11,60,69],[10,53,68,69],[52,53,68,77],[31,53,76,77],[31,32,76,80],
 [28,35,81,104],[4,59,88,90],[4,59,100,102],[22,41,91,99]])fill(...q,1);
 for(const[c,r]of[[24,84],[39,84],[4,95],[10,95],[16,95],[47,95],[53,95],[59,95]])map[r][c]=3;
@@ -519,7 +519,7 @@ if(busy('roll')){const[fx,fy]=DIR[hero.act.face],v=300*dt;if(canStand(hero.x+fx*
 if(busy('ko')||busy('blk')||busy('mag')||busy('burst')||busy('atk'))x=y=0;
 for(const o of orbs){o.t+=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(dg&&!dunStand(o.x,o.y+32))o.t=9;const e=enemies.find(e=>Math.hypot(e.x-o.x,e.y-(e.boss?45:30)-o.y)<(e.boss?70:34));if(e){hitFoe(e,magicPower(e),0,0,true);o.t=9}}orbs=orbs.filter(o=>o.t<.9);hero.moving=!!(x||y);if(slash&&(slash.t-=dt)<0)slash=null;hurt-=dt;
 if(hero.moving){const run=keys.has('ShiftLeft')||keys.has('ShiftRight'),v=(run?215:125)*dt/Math.hypot(x,y);
-if(canStand(hero.x+x*v,hero.y))hero.x+=x*v;if(canStand(hero.x,hero.y+y*v))hero.y+=y*v;hero.face=x<0?1:x>0?3:y<0?0:2;hero.t+=dt*(run?14:9)}else hero.t=0;
+if(canStand(hero.x+x*v,hero.y))hero.x+=x*v;if(canStand(hero.x,hero.y+y*v))hero.y+=y*v;if(x<0)hero.face=1;else if(x>0)hero.face=3;else if(y<0)hero.face=0;else if(y>0)hero.face=2;hero.t+=dt*(run?14:9)}else hero.t=0;
 hero.idle=hero.moving?0:(hero.idle||0)+dt;
 for(const f of corpses)f.t+=dt;corpses=corpses.filter(f=>f.t<(f.type=='slime'?.6:1.2));
 if(!inside&&y<0&&Math.abs(hero.x-DOOR.x)<24&&hero.y>=DOOR.y&&hero.y<DOOR.y+12){back={x:DOOR.x,y:DOOR.y+22};inside='home';orbs=[];slash=null;Object.assign(hero,{x:336,y:452,face:0});return}
@@ -561,7 +561,8 @@ function heroBody(){
   box('#0003',hero.x-18,hero.y-4,36,8);
   if(sheet.complete&&sheet.width){
     const row=face===0?0:face===1?1:face===2?2:3;
-    g.drawImage(sheet,frame*104,row*148,104,148,Math.round(hero.x-31),Math.round(hero.y-85),62,89);
+    const frameCol=face===1?(frame%2):face===3?(3+(frame%2)):frame;
+    g.drawImage(sheet,frameCol*104,row*148,104,148,Math.round(hero.x-31),Math.round(hero.y-85),62,89);
   }
   // Jihozlangan kiyimlar yangi qahramon sprite'i ustida ko'rinadi.
   const helmet=equip[0], armor=equip[1], gloves=equip[4], pants=equip[7];

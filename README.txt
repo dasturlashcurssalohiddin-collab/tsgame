@@ -22,3 +22,10 @@ Yangilanishlar:
 - Daraxtlar faqat o'rmon hududida va o't kataklarida paydo bo'ladi; yo'l va shahar maydonlarini to'smaydi.
 - Yo'nalishli sehr, 5 pog'onali sehr kuchi va rangli zarracha animatsiyasi qo'shildi.
 - Harakat sprite'lari bir xil o'lchamda chiziladi; chap/o'ng yo'nalish alohida qatorlardan olinadi.
+
+
+Qo'shimcha tuzatishlar:
+- Shahar ichidagi tosh yo'llar, maydonlar va chegara bo'ylab daraxt qatorlari olib tashlandi.
+- Tasodifiy daraxtlar faqat o'rmon hududida hosil bo'ladi; shahar va yo'llar ochiq qoladi.
+- A/D yon yurish animatsiyalarida yo'nalishni almashtirib yuboradigan aralash sprite-kadrlar chetlandi.
+- Qahramonning yo'nalishi WASD bosilgan aniq o'q bo'yicha yangilanadi; W+L, A+L, S+L, D+L shu tomonga sehr yuboradi.
