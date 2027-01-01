@@ -162,7 +162,19 @@ for(let i=0;i<S;i+=16){if(grass(c,j-1))leaves(x,a+i-4,b-5+(R()*4|0),R);if(grass(
 {const x=GROUND.getContext('2d'),R=rnd(5);for(let r=81;r<111;r++)for(let c=4;c<60;c++)if(map[r][c]==1){const a=c*S,b=(ROWS-1-r)*S;x.fillStyle='#8f8b80';x.fillRect(a,b,S,S);for(let j=0;j<S;j+=16)for(let i=0;i<S;i+=24){x.fillStyle=['#b9b4a4','#aea99a','#c4bfae'][R()*3|0];x.fillRect(a+i+1,b+j+1,22,14)}}}
 {const x=GROUND.getContext('2d');for(const[c,r]of DUN){x.fillStyle='#4a4650';x.fillRect((c-5)*S,(ROWS-1-r-4)*S,11*S,9*S);x.fillStyle='#57525e';for(let i=0;i<99;i++)x.fillRect((c-5+i%11)*S+2,(ROWS-5-r+(i/11|0))*S+2,44,44)}}
 // Foydalanuvchi yuborgan qoya/qirg'oq teksturasi: xaritaning to'rt chetida.
-{const x=GROUND.getContext('2d');const edge=new Image();edge.src='world-boundary.webp';edge.onload=()=>{x.drawImage(edge,0,0,COLS*S,150);x.save();x.translate(COLS*S,0);x.rotate(Math.PI/2);x.drawImage(edge,0,0,ROWS*S,150);x.restore();x.save();x.translate(COLS*S,ROWS*S);x.rotate(Math.PI);x.drawImage(edge,0,0,COLS*S,150);x.restore();x.save();x.translate(0,ROWS*S);x.rotate(-Math.PI/2);x.drawImage(edge,0,0,ROWS*S,150);x.restore()}}
+{const x=GROUND.getContext('2d');const edge=new Image();edge.src='world-boundary.webp';edge.onload=()=>{
+// Sohilni cho'zib yubormasdan, asl nisbatini saqlagan holda takrorlaymiz.
+const tileW=288,tileH=160;
+const strip=(len)=>{for(let q=0;q<len;q+=tileW){const w=Math.min(tileW,len-q);x.drawImage(edge,0,0,edge.naturalWidth,edge.naturalHeight,q,0,w,tileH)}};
+// Shimol: suv tashqarida, qum o'rmon tomonda.
+x.save();strip(COLS*S);x.restore();
+// Sharq: qirg'oq ichkariga qarab qum bilan tugaydi.
+x.save();x.translate(COLS*S,0);x.rotate(Math.PI/2);strip(ROWS*S);x.restore();
+// Janub: tasvir teskari aylantiriladi.
+x.save();x.translate(COLS*S,ROWS*S);x.rotate(Math.PI);strip(COLS*S);x.restore();
+// G'arb.
+x.save();x.translate(0,ROWS*S);x.rotate(-Math.PI/2);strip(ROWS*S);x.restore();
+}}
 // ---------- qishloq aholisi ----------
 const NAMES=["Munajjim", "Rohiba", "Buvi", "Tabib ayol", "Hokim", "Tegirmonchi", "Xizmatkor", "Rohib", "Folbin", "Keksa ovchi", "Dehqon", "Bog'bon", "Keksa temirchi", "Temirchi", "O'tinchi", "Toshtarosh", "Konchi", "Baliqchi", "Tikuvchi", "Kulol", "Mevafurush", "Novvoy", "Baliqfurush", "Qassob", "Sayyoh savdogar", "Kotib", "Olim", "Matochi", "Keksa muallim", "Kimyogar", "Sog'uvchi qiz", "Uy bekasi", "Cho'pon", "Gulchi qiz", "Shogird", "Bolalar", "Kamonchi", "Duradgor", "Soqchi", "Xizmatchi yigit", "Baxshi", "Sayohatchi", "Mirza qiz", "Kutubxonachi", "Sirli begona", "Sozanda", "Shifokor", "Sutchi ayol", "Bochkasoz", "Darvesh"],SAYS=["", "Xudo seni asrasin, bolam.", "Voy, ozib ketibsan. Ovqatlanib ol.", "Yara olsang, dori ichishni unutma.", "Ajdarni yengsang, qishloq seni unutmaydi.", "Tegirmon to'xtab qoldi, yo'llar xavfli.", "Bugun ish ko'p, kechqurun gaplashamiz.", "Qadimgi yozuvlarda ajdar haqida yozilgan.", "Taqdiring shimolda hal bo'ladi.", "Goblin izlari yo'l atrofida ko'p.", "Hosil yaxshi edi... goblinlar kelguncha.", "Sabzavot yangi uzilgan!", "Qilichingni asra, u oddiy temirdan emas.", "Zarba bergach, orqaga chekin.", "Ko'l bo'yidagi daraxtlar juda qari.", "Bu uylarning toshini men yo'nganman.", "Tog' ostidan g'alati tovush eshityapman.", "Ko'lda baliq kamayib qoldi.", "Kiyiming yirtilibdi, keyin tikib beraman.", "Ko'zalarimni sindirib qo'yma!", "Olma ol, yo'lda asqotadi.", "Issiq non bor! Kuchga kirib ol.", "Yangi baliq, arzon!", "Goblindan qo'rqmayman, pichog'im o'tkir.", "Ko'p yurtni ko'rdim, bunaqa ajdarni emas.", "Ismingni daftarga yozib qo'yay... eslaysanmi?", "Xotira yo'qolmaydi, u faqat yashirinadi.", "Qizil mato yaxshi omad keltiradi.", "Bilim ham qilichdek o'tkir bo'lishi kerak.", "Yashil damlamam hali tayyor emas.", "Sut ichasanmi?", "Yo'ldan adashma.", "Qo'ylarim shimoldan qochib keldi.", "Seni topganimizda bir nom takrorlayotgan eding.", "Men ham qilich yasashni o'rganyapman.", "Qahramon keldi! Qahramon keldi!", "Shimolda ehtiyot bo'l, o'q yetmas joylar bor.", "Ko'prik uchun yog'och yig'yapman.", "Shimol yo'li xavfli. O'zing bilasan.", "Ishlar tugamayapti.", "Sen haqingda qo'shiq to'qiyman.", "Uzoq yurtda xotirani tiklaydigan buloq bor deyishadi.", "Hammasini yozib boryapman.", "Kutubxonada eski xarita bor edi.", "...Seni taniyman. Lekin hali vaqti emas.", "Bir kuy chalib beraymi?", "Dam olish ham davo.", "Sut yangi, to'kib yubormay deb turibman.", "Bochkalar tayyor.", "Yo'lning oxiri boshlanishga olib boradi."];
 const npc=new Image();npc.src='npc.png';
@@ -511,7 +523,7 @@ if(busy('roll')){const[fx,fy]=DIR[hero.act.face],v=300*dt;if(canStand(hero.x+fx*
 if(busy('ko')||busy('blk')||busy('mag')||busy('burst')||busy('atk'))x=y=0;
 for(const o of orbs){o.t+=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(dg&&!dunStand(o.x,o.y+32))o.t=9;const e=enemies.find(e=>Math.hypot(e.x-o.x,e.y-(e.boss?45:30)-o.y)<(e.boss?70:34));if(e){hitFoe(e,3);o.t=9}}orbs=orbs.filter(o=>o.t<.9);hero.moving=!!(x||y);if(slash&&(slash.t-=dt)<0)slash=null;hurt-=dt;
 if(hero.moving){const run=keys.has('ShiftLeft')||keys.has('ShiftRight'),v=(run?215:125)*dt/Math.hypot(x,y);
-if(canStand(hero.x+x*v,hero.y))hero.x+=x*v;if(canStand(hero.x,hero.y+y*v))hero.y+=y*v;hero.face=x<0?1:x>0?3:y<0?0:2;hero.t+=dt*(run?14:9)}else hero.t=0;
+if(canStand(hero.x+x*v,hero.y))hero.x+=x*v;if(canStand(hero.x,hero.y+y*v))hero.y+=y*v;hero.face=(x<0?1:x>0?3:y<0?0:2);hero.t+=dt*(run?14:9)}else hero.t=0;
 hero.idle=hero.moving?0:(hero.idle||0)+dt;
 for(const f of corpses)f.t+=dt;corpses=corpses.filter(f=>f.t<(f.type=='slime'?.6:1.2));
 if(!inside&&y<0&&Math.abs(hero.x-DOOR.x)<24&&hero.y>=DOOR.y&&hero.y<DOOR.y+12){back={x:DOOR.x,y:DOOR.y+22};inside='home';orbs=[];slash=null;Object.assign(hero,{x:336,y:452,face:0});return}
@@ -548,7 +560,7 @@ function heroBody(){
   const sprinting=moving&&(keys.has('ShiftLeft')||keys.has('ShiftRight'));
   const sheet=moving?(sprinting?sprintImg:img):idle;
   const frames=5;
-  const frame=moving?((hero.t|0)%frames):((hero.idle||0)*4|0)%frames;
+  const frame=moving?(Math.floor(hero.t)%frames):(Math.floor((hero.idle||0)*4)%frames);
   box('#0003',hero.x-18,hero.y-4,36,8);
   if(sheet.complete&&sheet.width){
     g.drawImage(sheet,frame*104,face*148,104,148,Math.round(hero.x-31),Math.round(hero.y-85),62,89);
