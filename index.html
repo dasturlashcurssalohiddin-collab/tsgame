@@ -77,7 +77,7 @@ for(const c of[8, 15, 45, 52])fill(c+1,c+2,8,8,1);
 {let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,put=[],keep=[[26,35],[38,37],[25,42],[39,43],[36,40],[32,14]];
 for(let i=0;i<6000;i++){const c=2+(R()*60|0),r=2+(R()*60|0);
 if((c>=3&&c<=60&&r<=31)||(c>=20&&c<=44&&r>=48)||(c>=4&&c<=14&&r>=32&&r<=42)||(c>=29&&c<=34))continue;
-if(keep.some(([a,b])=>Math.abs(a-c)<3&&Math.abs(b-r)<3)||put.some(([a,b])=>Math.hypot(a-c,b-r)<5))continue;
+if(keep.some(([a,b])=>Math.abs(a-c)<3&&Math.abs(b-r)<3)||put.some(([a,b])=>Math.hypot(a-c,b-r)<5.8))continue;
 put.push([c,r]);map[r][c]=3}}
 fill(0,63,0,0,3);fill(0,63,63,63,3);fill(0,0,0,63,3);fill(63,63,0,63,3);
 // shimoliy devor (5), yo'l ustida darvoza
@@ -96,7 +96,7 @@ for(let r=33;r<80;r++)for(let c=1;c<63;c++)map[r][c]=0;
 fill(31,32,33,79,1);fill(127,127,0,111,3);fill(64,127,0,0,3);fill(64,127,111,111,3);
 {let k=4242;const R=()=>(k=(k*16807)%2147483647)/2147483647,put=[];
 for(let i=0;i<14000;i++){const c=1+(R()*126|0),r=1+(R()*110|0),forest=r>=34&&r<79;
-if(!(forest||c>=65)||(c>=28&&c<=35)||put.some(([a,b])=>Math.hypot(a-c,b-r)<(forest?3:4.2)))continue;put.push([c,r]);map[r][c]=3}}
+if(!(forest||c>=65)||(c>=28&&c<=35)||put.some(([a,b])=>Math.hypot(a-c,b-r)<(forest?5.4:5.8)))continue;put.push([c,r]);map[r][c]=3}}
 // zindonlar: devorli toshloq maydon, janubida eshik
 const DUN=[[12,45],[48,66],[75,42],[100,68],[117,45]];
 for(const[c,r]of DUN){fill(c-8,c+8,r-8,r+7,0);fill(c-6,c+6,r-5,r+5,7);fill(c-5,c+5,r-4,r+4,0);fill(c-1,c+1,r-5,r-5,0)}
@@ -596,7 +596,7 @@ const sx=Math.max(cx,0),sy=Math.max(cy,0),sw=Math.min(W,COLS*S-sx),sh=Math.min(H
 for(let j=r0;j<=Math.min(ROWS-1,r1+3);j++)for(let c=Math.max(0,c0-1);c<=Math.min(COLS-1,c1+1);c++){const r=ROWS-1-j,t=map[r][c],x=c*S,y=j*S;
 if(t==2&&j>=r0&&c>=c0&&c<=c1)box('#ffffff55',x+8+(performance.now()/300+c+r|0)%3*8,y+22,12,3);
 // daraxt ortida qolgan qahramon ko'rinib turadi
-if(t==3){const bx=x+S/2,by=y+S,behind=hero.y<by&&hero.y>by-150&&Math.abs(hero.x-bx)<60;list.push([by,()=>{g.globalAlpha=behind?.45:1;drawTree(c,r,bx-72,by-168);g.globalAlpha=1}])}
+if(t==3){const bx=x+S/2,by=y+S,behind=hero.y<by&&hero.y>by-174&&Math.abs(hero.x-bx)<72;list.push([by,()=>{g.globalAlpha=behind?.45:1;drawTree(c,r,bx-72,by-168);g.globalAlpha=1}])}
 if(false){const roof=map[r-1][c]==4;list.push([roof?y+1:y+S,()=>{box(roof?'#9e382b':'#d4b887',x,y,S,S);if(roof){for(let k=10;k<S;k+=12)box('#7d2a20',x,y+k,S,3)}else{box('#593820',x+17,y+20,14,28);box('#8a6a4a',x,y,S,4)}}])}}
 const bob=p=>(performance.now()/600+p.x|0)%2*2,stand=(id,p)=>{box('#0003',p.x-20,p.y-4,40,8);g.drawImage(npc,id%10*100,(id/10|0)*100,100,100,Math.round(p.x-43),Math.round(p.y-83+bob(p)),86,86)};
 for(const p of FOLK)list.push([p.y,()=>p.id===null?spr(p.n,p.x,p.y,.9):stand(p.id,p)]);
