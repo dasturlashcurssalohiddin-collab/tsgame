@@ -124,6 +124,21 @@ for(const[n,col,up]of[[170,'#2c5f3b',4],[130,'#468a3e',-6],[70,'#63a844',-14],[3
 const[a,b,r]=blobs[R()*blobs.length|0],t=R()*6.28,d=Math.sqrt(R())*(r-6);const lx=Math.round((a+Math.cos(t)*d)/3)*3,ly=Math.round((b+Math.sin(t)*d*.8+up)/3)*3;
 px(col,lx,ly,9,3);px(col,lx+3,ly+3,6,3)}})}
 const TREES=[makeTree(11),makeTree(97),makeTree(523)];
+// trees.png: 5x5 daraxt (qator: o'rmon, sehrli, tropik, mavsumiy, mevali), katak 144x174
+const treeArt=new Image();treeArt.src='trees.png';
+function treeKind(c,r){let k;
+if(c>=63){
+if(DUN.some(([a,b])=>Math.hypot(a-c,b-r)<16))k=[5,6,7,8,9];// zindonlar atrofi: sehrli
+else if(r<34)k=[10,11,12,13,14];// janubi-sharq: tropik va cho'l
+else if(r>=88)k=[16,3,18];// shimoli-sharq: qorli tog'
+else k=[0,1,2,4,15,17,19]}
+else if(r<33)k=[20,21,22,23,24,15,0];// qishloq: mevali bog'
+else if(r<64)k=[0,1,2,3,4];// o'rmon
+else k=[15,17,18,19,0,4];// shahar
+return k[(c*7+r*13+(c*r>>3))%k.length]}
+function drawTree(c,r,x,y){const n=treeKind(c,r);
+if(treeArt.complete&&treeArt.naturalWidth)g.drawImage(treeArt,n%5*144,(n/5|0)*174,144,174,x,y,144,174);
+else g.drawImage(TREES[(c*5+r*3)%3],x,y)}
 // yer: o't, soyali dog'lar, o't tutamlari, toshli yo'l
 function tuft(x,a,b,dark,light){x.fillStyle=dark;x.fillRect(a,b+3,3,6);x.fillRect(a+6,b,3,9);x.fillRect(a+12,b+3,3,6);x.fillStyle=light;x.fillRect(a+6,b,3,3);x.fillRect(a-3,b,3,3);x.fillRect(a+15,b,3,3)}
 function leaves(x,a,b,R){for(const[dx,dy]of[[0,3],[6,0],[12,3],[18,1]]){x.fillStyle='#3f5a2a';x.fillRect(a+dx-1,b+dy-1,8,9);x.fillStyle=R()<.5?'#678a3a':'#577a33';x.fillRect(a+dx,b+dy,6,6);x.fillStyle='#8aa84a';x.fillRect(a+dx+1,b+dy+1,3,2)}}
@@ -581,7 +596,7 @@ const sx=Math.max(cx,0),sy=Math.max(cy,0),sw=Math.min(W,COLS*S-sx),sh=Math.min(H
 for(let j=r0;j<=Math.min(ROWS-1,r1+3);j++)for(let c=Math.max(0,c0-1);c<=Math.min(COLS-1,c1+1);c++){const r=ROWS-1-j,t=map[r][c],x=c*S,y=j*S;
 if(t==2&&j>=r0&&c>=c0&&c<=c1)box('#ffffff55',x+8+(performance.now()/300+c+r|0)%3*8,y+22,12,3);
 // daraxt ortida qolgan qahramon ko'rinib turadi
-if(t==3){const bx=x+S/2,by=y+S,behind=hero.y<by&&hero.y>by-150&&Math.abs(hero.x-bx)<60;list.push([by,()=>{g.globalAlpha=behind?.45:1;g.drawImage(TREES[(c*5+r*3)%3],bx-72,by-168);g.globalAlpha=1}])}
+if(t==3){const bx=x+S/2,by=y+S,behind=hero.y<by&&hero.y>by-150&&Math.abs(hero.x-bx)<60;list.push([by,()=>{g.globalAlpha=behind?.45:1;drawTree(c,r,bx-72,by-168);g.globalAlpha=1}])}
 if(false){const roof=map[r-1][c]==4;list.push([roof?y+1:y+S,()=>{box(roof?'#9e382b':'#d4b887',x,y,S,S);if(roof){for(let k=10;k<S;k+=12)box('#7d2a20',x,y+k,S,3)}else{box('#593820',x+17,y+20,14,28);box('#8a6a4a',x,y,S,4)}}])}}
 const bob=p=>(performance.now()/600+p.x|0)%2*2,stand=(id,p)=>{box('#0003',p.x-20,p.y-4,40,8);g.drawImage(npc,id%10*100,(id/10|0)*100,100,100,Math.round(p.x-43),Math.round(p.y-83+bob(p)),86,86)};
 for(const p of FOLK)list.push([p.y,()=>p.id===null?spr(p.n,p.x,p.y,.9):stand(p.id,p)]);
