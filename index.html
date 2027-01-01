@@ -75,11 +75,11 @@ for(const c of[11, 19, 41, 49])fill(c+1,c+2,26,26,1);
 for(const c of[8, 15, 45, 52])fill(c+1,c+2,8,8,1);
 // ichki daraxtlar: bir-biridan kamida 5 katak uzoqda
 {let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,put=[],keep=[[26,35],[38,37],[25,42],[39,43],[36,40],[32,14]];
-for(let i=0;i<6000;i++){const c=2+(R()*60|0),r=2+(R()*60|0);
-if((c>=3&&c<=60&&r<=31)||(c>=20&&c<=44&&r>=48)||(c>=4&&c<=14&&r>=32&&r<=42)||(c>=29&&c<=34))continue;
+for(let i=0;i<6000;i++){const c=2+(R()*60|0),r=34+(R()*44|0);
+if(map[r]?.[c]!==0||(c>=20&&c<=44&&r>=48)||(c>=4&&c<=14&&r>=32&&r<=42)||(c>=29&&c<=34))continue;
 if(keep.some(([a,b])=>Math.abs(a-c)<3&&Math.abs(b-r)<3)||put.some(([a,b])=>Math.hypot(a-c,b-r)<5.8))continue;
 put.push([c,r]);map[r][c]=3}}
-fill(0,63,0,0,3);fill(0,63,63,63,3);fill(0,0,0,63,3);fill(63,63,0,63,3);
+// Daraxt devorlarini olib tashladik: xarita chetlari ochiq va yurish mumkin.
 // shimoliy devor (5), yo'l ustida darvoza
 const WR=32;for(let c=1;c<63;c++)map[WR][c]=c==31||c==32?1:5;
 // ---------- o'rmon yo'li va shahar ----------
@@ -93,9 +93,13 @@ for(let c=4;c<=27;c++){map[0][c]=6;if(c!=15&&c!=16)map[5][c]=6}for(let r=1;r<5;r
 // ochiq o'rmon: zich, lekin orasidan bemalol o'tiladi
 for(let r=1;r<111;r++)for(let c=63;c<127;c++)map[r][c]=0;
 for(let r=33;r<80;r++)for(let c=1;c<63;c++)map[r][c]=0;
-fill(31,32,33,79,1);fill(127,127,0,111,3);fill(64,127,0,0,3);fill(64,127,111,111,3);
+// Shahar va bozor maydonidagi tosh yo'llar ustidan daraxtlarni tozalash.
+for(let r=80;r<=111;r++)for(let c=0;c<64;c++)if(map[r][c]===3)map[r][c]=0;
+for(let c=0;c<COLS;c++){if(map[0][c]===3)map[0][c]=0;if(map[ROWS-1][c]===3)map[ROWS-1][c]=0;}
+for(let r=0;r<ROWS;r++){if(map[r][0]===3)map[r][0]=0;if(map[r][COLS-1]===3)map[r][COLS-1]=0;}
+fill(31,32,33,79,1);// O'rmonning tashqi chetlarida uzluksiz daraxt to'sig'i yo'q.
 {let k=4242;const R=()=>(k=(k*16807)%2147483647)/2147483647,bins=new Map();
-for(let i=0;i<2500;i++){const c=1+(R()*254|0),r=1+(R()*222|0),forest=r>=34&&r<223,rad=forest?7.2:7.2,bx=Math.floor(c/6),by=Math.floor(r/6);if(!(forest||c>=65)||(c>=28&&c<=35))continue;let near=false;for(let yy=by-1;yy<=by+1&&!near;yy++)for(let xx=bx-1;xx<=bx+1&&!near;xx++)for(const[a,b]of bins.get(xx+','+yy)||[])if(Math.hypot(a-c,b-r)<rad){near=true;break}if(near)continue;const key=bx+','+by;if(!bins.has(key))bins.set(key,[]);bins.get(key).push([c,r]);map[r][c]=3}}
+for(let i=0;i<2500;i++){const c=65+(R()*188|0),r=34+(R()*188|0),forest=r>=34&&r<223,rad=7.2,bx=Math.floor(c/6),by=Math.floor(r/6);if(!forest||map[r]?.[c]!==0||(c>=28&&c<=35))continue;let near=false;for(let yy=by-1;yy<=by+1&&!near;yy++)for(let xx=bx-1;xx<=bx+1&&!near;xx++)for(const[a,b]of bins.get(xx+','+yy)||[])if(Math.hypot(a-c,b-r)<rad){near=true;break}if(near)continue;const key=bx+','+by;if(!bins.has(key))bins.set(key,[]);bins.get(key).push([c,r]);map[r][c]=3}}
 // O'rmon so'qmoqlari: g'orlar orasida burama yo'llar.
 function forestTrail(a,b,seed){let k=seed,rand=()=>((k=(k*16807)%2147483647)/2147483647),steps=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))*3,x=a[0],y=a[1];for(let i=0;i<=steps;i++){const t=i/steps,tx=a[0]+(b[0]-a[0])*t,ty=a[1]+(b[1]-a[1])*t;x+=(tx-x)*.55+(rand()-.5)*.7;y+=(ty-y)*.55+(rand()-.5)*.7;for(let w=-1;w<=1;w++)for(let h=-1;h<=1;h++){const c=Math.round(x)+w,r=Math.round(y)+h;if(r>33&&r<223&&c>1&&c<255&&map[r]?.[c]!==undefined)map[r][c]=1}}}
 // zindonlar: devorli toshloq maydon, janubida eshik
@@ -161,20 +165,7 @@ for(let j=0;j<ROWS;j++)for(let c=0;c<COLS;c++){const t=tile(c,j);if(t!=1&&t!=2)c
 for(let i=0;i<S;i+=16){if(grass(c,j-1))leaves(x,a+i-4,b-5+(R()*4|0),R);if(grass(c,j+1))leaves(x,a+i-4,b+S-7+(R()*4|0),R);if(grass(c-1,j))leaves(x,a-10+(R()*4|0),b+i,R);if(grass(c+1,j))leaves(x,a+S-14+(R()*4|0),b+i,R)}}});
 {const x=GROUND.getContext('2d'),R=rnd(5);for(let r=81;r<111;r++)for(let c=4;c<60;c++)if(map[r][c]==1){const a=c*S,b=(ROWS-1-r)*S;x.fillStyle='#8f8b80';x.fillRect(a,b,S,S);for(let j=0;j<S;j+=16)for(let i=0;i<S;i+=24){x.fillStyle=['#b9b4a4','#aea99a','#c4bfae'][R()*3|0];x.fillRect(a+i+1,b+j+1,22,14)}}}
 {const x=GROUND.getContext('2d');for(const[c,r]of DUN){x.fillStyle='#4a4650';x.fillRect((c-5)*S,(ROWS-1-r-4)*S,11*S,9*S);x.fillStyle='#57525e';for(let i=0;i<99;i++)x.fillRect((c-5+i%11)*S+2,(ROWS-5-r+(i/11|0))*S+2,44,44)}}
-// Foydalanuvchi yuborgan qoya/qirg'oq teksturasi: xaritaning to'rt chetida.
-{const x=GROUND.getContext('2d');const edge=new Image();edge.src='world-boundary.webp';edge.onload=()=>{
-// Sohilni cho'zib yubormasdan, asl nisbatini saqlagan holda takrorlaymiz.
-const tileW=288,tileH=160;
-const strip=(len)=>{for(let q=0;q<len;q+=tileW){const w=Math.min(tileW,len-q);x.drawImage(edge,0,0,edge.naturalWidth,edge.naturalHeight,q,0,w,tileH)}};
-// Shimol: suv tashqarida, qum o'rmon tomonda.
-x.save();strip(COLS*S);x.restore();
-// Sharq: qirg'oq ichkariga qarab qum bilan tugaydi.
-x.save();x.translate(COLS*S,0);x.rotate(Math.PI/2);strip(ROWS*S);x.restore();
-// Janub: tasvir teskari aylantiriladi.
-x.save();x.translate(COLS*S,ROWS*S);x.rotate(Math.PI);strip(COLS*S);x.restore();
-// G'arb.
-x.save();x.translate(0,ROWS*S);x.rotate(-Math.PI/2);strip(ROWS*S);x.restore();
-}}
+// Qirg'oq teksturasi olib tashlandi: xarita chetida cho'zilgan tasma ko'rinmaydi.
 // ---------- qishloq aholisi ----------
 const NAMES=["Munajjim", "Rohiba", "Buvi", "Tabib ayol", "Hokim", "Tegirmonchi", "Xizmatkor", "Rohib", "Folbin", "Keksa ovchi", "Dehqon", "Bog'bon", "Keksa temirchi", "Temirchi", "O'tinchi", "Toshtarosh", "Konchi", "Baliqchi", "Tikuvchi", "Kulol", "Mevafurush", "Novvoy", "Baliqfurush", "Qassob", "Sayyoh savdogar", "Kotib", "Olim", "Matochi", "Keksa muallim", "Kimyogar", "Sog'uvchi qiz", "Uy bekasi", "Cho'pon", "Gulchi qiz", "Shogird", "Bolalar", "Kamonchi", "Duradgor", "Soqchi", "Xizmatchi yigit", "Baxshi", "Sayohatchi", "Mirza qiz", "Kutubxonachi", "Sirli begona", "Sozanda", "Shifokor", "Sutchi ayol", "Bochkasoz", "Darvesh"],SAYS=["", "Xudo seni asrasin, bolam.", "Voy, ozib ketibsan. Ovqatlanib ol.", "Yara olsang, dori ichishni unutma.", "Ajdarni yengsang, qishloq seni unutmaydi.", "Tegirmon to'xtab qoldi, yo'llar xavfli.", "Bugun ish ko'p, kechqurun gaplashamiz.", "Qadimgi yozuvlarda ajdar haqida yozilgan.", "Taqdiring shimolda hal bo'ladi.", "Goblin izlari yo'l atrofida ko'p.", "Hosil yaxshi edi... goblinlar kelguncha.", "Sabzavot yangi uzilgan!", "Qilichingni asra, u oddiy temirdan emas.", "Zarba bergach, orqaga chekin.", "Ko'l bo'yidagi daraxtlar juda qari.", "Bu uylarning toshini men yo'nganman.", "Tog' ostidan g'alati tovush eshityapman.", "Ko'lda baliq kamayib qoldi.", "Kiyiming yirtilibdi, keyin tikib beraman.", "Ko'zalarimni sindirib qo'yma!", "Olma ol, yo'lda asqotadi.", "Issiq non bor! Kuchga kirib ol.", "Yangi baliq, arzon!", "Goblindan qo'rqmayman, pichog'im o'tkir.", "Ko'p yurtni ko'rdim, bunaqa ajdarni emas.", "Ismingni daftarga yozib qo'yay... eslaysanmi?", "Xotira yo'qolmaydi, u faqat yashirinadi.", "Qizil mato yaxshi omad keltiradi.", "Bilim ham qilichdek o'tkir bo'lishi kerak.", "Yashil damlamam hali tayyor emas.", "Sut ichasanmi?", "Yo'ldan adashma.", "Qo'ylarim shimoldan qochib keldi.", "Seni topganimizda bir nom takrorlayotgan eding.", "Men ham qilich yasashni o'rganyapman.", "Qahramon keldi! Qahramon keldi!", "Shimolda ehtiyot bo'l, o'q yetmas joylar bor.", "Ko'prik uchun yog'och yig'yapman.", "Shimol yo'li xavfli. O'zing bilasan.", "Ishlar tugamayapti.", "Sen haqingda qo'shiq to'qiyman.", "Uzoq yurtda xotirani tiklaydigan buloq bor deyishadi.", "Hammasini yozib boryapman.", "Kutubxonada eski xarita bor edi.", "...Seni taniyman. Lekin hali vaqti emas.", "Bir kuy chalib beraymi?", "Dam olish ham davo.", "Sut yangi, to'kib yubormay deb turibman.", "Bochkalar tayyor.", "Yo'lning oxiri boshlanishga olib boradi."];
 const npc=new Image();npc.src='npc.png';
@@ -212,14 +203,18 @@ function looks(base,n){const key=PSLOT.map(sl=>equip[sl]?col(equip[sl],sl):'').j
 const src=PARTS[n],W=base.width,H=base.height;if(!src.complete||!src.width||!base.complete||!W)return base;
 const tmp=canvas(W,H,()=>{}),t=tmp.getContext('2d');return lookC[n]=canvas(W,H,x=>{x.drawImage(base,0,0);PSLOT.forEach((sl,i)=>{if(!equip[sl])return;t.globalCompositeOperation='source-over';t.clearRect(0,0,W,H);t.drawImage(src,0,i*H,W,H,0,0,W,H);t.globalCompositeOperation='multiply';t.fillStyle=col(equip[sl],sl);t.fillRect(0,0,W,H);t.globalCompositeOperation='destination-in';t.drawImage(src,0,i*H,W,H,0,0,W,H);x.drawImage(tmp,0,0)})})}
 function hspr(n,x,y,flip){const[a,b,w,h,ax,ay]=CR[n],k=1.05;g.save();g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);g.drawImage(looks(art3,1),a,b,w,h,-ax*k,-ay*k,w*k,h*k);g.restore()}
-let orbs=[],magicWait=0;const LEN={heal:.8,burst:.8,atk:.36,mag:.6,roll:.45,hurt:.25,blk:9,ko:1.8};
+let orbs=[],magicWait=0;const LEN={heal:.8,burst:.8,atk:.36,mag:.48,roll:.45,hurt:.25,blk:9,ko:1.8};
 const act=(name)=>{hero.act={name,t:0,face:hero.face}};
 const busy=n=>hero.act&&(!n||hero.act.name==n);
 function damage(d){if(busy('roll')||busy('ko'))return;hurtWait=.6;if(busy('blk'))return;wearArmor();hp=Math.max(0,hp-d);hurt=.2;if(!busy('mag'))act('hurt');ui()}
 let burstWait=0,lastLv=1;
 function burst(){if(dialog.length||busy('ko')||busy('roll'))return;if(lv<50){dialog=[`Kuchli sehr 50-levelda ochiladi. Hozir: ${lv}.`];ui();return}if(performance.now()<burstWait)return;burstWait=performance.now()+12000;act('burst');for(const e of[...enemies])if(Math.hypot(e.x-hero.x,e.y-hero.y)<230)hitFoe(e,10,0,0)}
 function heldFace(){const up=keys.has('KeyW')||keys.has('ArrowUp'),down=keys.has('KeyS')||keys.has('ArrowDown'),left=keys.has('KeyA')||keys.has('ArrowLeft'),right=keys.has('KeyD')||keys.has('ArrowRight');if(up&&!down)return 0;if(down&&!up)return 2;if(left&&!right)return 1;if(right&&!left)return 3;return null}
-function magic(){if(dialog.length||magicWait>0||busy('ko')||busy('roll'))return;const d=heldFace();if(d!==null)hero.face=d;magicWait=3;act('mag');if(hero.act&&hero.act.name==='mag')hero.act.face=hero.face}
+function magic(){if(dialog.length||magicWait>0||busy('ko')||busy('roll'))return;const d=heldFace();if(d!==null)hero.face=d;magicWait=1.05;act('mag')}
+function magicTier(){return lv>=72?4:lv>=54?3:lv>=36?2:lv>=18?1:0}
+function magicPower(e){const pct=[.10,.30,.50,.70,1][magicTier()];return Math.max(1,Math.ceil((e.max||e.hp||10)*pct))}
+const MAGIC_COLORS=['#ff9a38','#7fe8ff','#c99b69','#9be9f2','#ffe78a'];
+const SPELLS=['spell-fire.png','spell-water.png','spell-earth.png','spell-wind.png','spell-light.png'].map(src=>{const im=new Image();im.src=src;return im});
 function roll(){if(dialog.length||busy('ko')||busy('roll'))return;act('roll')}
 const MOB=new Image();MOB.src='mob.png';
 const GEAR=new Image();GEAR.src='gear.png';
@@ -274,9 +269,10 @@ if(k==1){box('#26232f',x,y,S,S);box('#4d4a5c',x+2,y+2,44,20);box('#413e4f',x+2,y
 else if(k==2){box('#22496b',x,y,S,S);box('#3f7ea6',x+(t+i*3)%5*7,y+20,14,3)}
 else{box('#5d5a6e',x,y,S,S);box('#676478',x+2,y+2,44,44);if((i*7+j*13)%29==0){box('#2c1712',x+12,y+14,24,28);box('#8a5232',x+15,y+17,18,22)}}}
 for(const e of enemies)list.push(foeItem(e));for(const d of drops)list.push([d.y,()=>g.drawImage(ITEMI,d.i*70,0,70,70,d.x-18,d.y-34,36,36)]);
-for(const o of orbs)list.push([o.y+32,()=>disc(g,'#6fd0ff',o.x,o.y,12,3)]);for(const e of enemies)if(e.slam>0)slamRing(e);list.push([hero.y,drawHero]);list.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());g.restore()}
+for(const o of orbs)list.push([o.y+32,()=>drawOrb(o)]);for(const e of enemies)if(e.slam>0)slamRing(e);list.push([hero.y,drawHero]);list.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());g.restore()}
+function drawOrb(o){const c=MAGIC_COLORS[o.tier||0],pulse=1+Math.sin(o.t*24)*.12,im=SPELLS[o.tier||0];g.save();g.translate(o.x,o.y);g.rotate(o.face===0?-Math.PI/2:o.face===2?Math.PI/2:o.face===1?Math.PI:0);g.globalAlpha=.32;disc(g,c,0,0,28*pulse,3);g.globalAlpha=1;if(im.complete&&im.naturalWidth){const w=(o.tier===0?82:92)*pulse,h=w*im.height/im.width;g.drawImage(im,-w/2,-h/2,w,h)}else disc(g,c,0,0,12,3);g.restore()}
 function slamRing(e){g.fillStyle=`rgba(255,40,30,${.15+(1-e.slam)*.35})`;g.strokeStyle='#ff5040';g.lineWidth=3;g.beginPath();g.ellipse(e.x,e.y,135,135,0,0,7);g.fill();g.stroke()}
-function hitFoe(e,n,fx,fy){wearWeapon();e.hp-=n*atk();e.stun=.25;e.flash=.15;e.atk=0;if(e.hp<=0){slain++;if(!e.boss)drops.push({x:e.x,y:e.y,i:(e.type=='slime'?8:0)+(Math.random()**2*8|0)});enemies.splice(enemies.indexOf(e),1);reward(e);if(!e.boss&&e.type[0]!='m')corpses.push({type:e.type,x:e.x,y:e.y,t:0,left:e.left});
+function hitFoe(e,n,fx,fy,raw=false){if(!raw)wearWeapon();e.hp-=raw?n:n*atk();e.stun=.25;e.flash=.15;e.atk=0;if(e.hp<=0){slain++;if(!e.boss)drops.push({x:e.x,y:e.y,i:(e.type=='slime'?8:0)+(Math.random()**2*8|0)});enemies.splice(enemies.indexOf(e),1);reward(e);if(!e.boss&&e.type[0]!='m')corpses.push({type:e.type,x:e.x,y:e.y,t:0,left:e.left});
 if(e.boss){quest=4;dialog=["Ajdar yiqildi! Qishloq qutqarildi. G'ALABA!"]}else if(e.type!='slime'){kills++;if(quest==1&&kills>=5)quest=2}ui()}}
 const art2=new Image();art2.src='world.png';
 function spr(n,x,y,k,flip){const[a,b,w,h,ax,ay]=R[n];g.save();g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);g.drawImage(art2,a,b,w,h,-ax*k,-ay*k,w*k,h*k);g.restore()}
@@ -485,7 +481,7 @@ const foe=(boss,p,type=boss?'boss':'gob')=>({boss,type,x:p.x,y:p.y,hp:boss?160:t
 function reset(){clock=0;WALK.push(...dead.splice(0));lastLv=1;page=0;showMap=false;drops=[];dg=null;lv=1;xp=0;gear=[];equip={};clears=Array(DUN.length).fill(0);bag={};drops=[];visited=new Set();cert=null;qn=0;house=false;gold=20;slain=0;guild=null;inside=false;orbs=[];magicWait=0;for(const a of[...ANIMALS])freeSpot(a);hero={...at(32,14.2),face:2,t:0,moving:false};quest=0;hp=mx();potions=3;kills=0;attackWait=hurtWait=hurt=0;slash=null;
 enemies=spawnEnemies();corpses=[];
 dialog=["Qayerdaman? Hech narsa eslolmayapman...","Qishloqdagi oqsoqol bilan gaplashib ko'ray."];ui()}
-function ui(){lastLv=lv;setTimeout(()=>{if(guild!=null)$('goal').textContent=`Gildiya vazifasi: ${Math.min(10,slain-guild)}/10`+(slain-guild>=10?' (mukofotni oling)':'')});$('hp').textContent=`JON: ${hp} / ${mx()}`;$('lvl').textContent=`LV ${lv} • Maxluq: ${xp}/${needXP()} • Jihoz: chidamlilik`;$('xpfill').style.width=xp*100/Math.max(1,needXP())+'%';$('cPot').textContent=potions;$('cGold').textContent=gold;$('cGem').textContent=Object.entries(bag).reduce((t,[k,n])=>t+(PRICE[k]?n:0),0);$('fill').style.width=100*hp/mx()+'%';
+function ui(){lastLv=lv;setTimeout(()=>{if(guild!=null)$('goal').textContent=`Gildiya vazifasi: ${Math.min(10,slain-guild)}/10`+(slain-guild>=10?' (mukofotni oling)':'')});$('hp').textContent=`JON: ${hp} / ${mx()}`;$('lvl').textContent=`LV ${lv} • Maxluq: ${xp}/${needXP()} • Sehr: ${[10,30,50,70,100][magicTier()]}%`; $('xpfill').style.width=xp*100/Math.max(1,needXP())+'%';$('cPot').textContent=potions;$('cGold').textContent=gold;$('cGem').textContent=Object.entries(bag).reduce((t,[k,n])=>t+(PRICE[k]?n:0),0);$('fill').style.width=100*hp/mx()+'%';
 $('goal').textContent=["Oqsoqol bilan gaplashing (hassali chol)",SPAWNS.length?`Goblinlarni yenging (${kills}/5)`:"Qishloqni aylanib chiqing","Oqsoqol oldiga qayting","Yo'l oxiridagi ajdarni yenging","G'alaba!"][quest];
 const d=$('dlg');d.hidden=!dialog.length;if(dialog.length)d.textContent=dialog[0]+'  ▸'}
 function next(){dialog.shift();ui()}
@@ -518,12 +514,12 @@ for(const d of drops)if(!inside&&Math.hypot(d.x-hero.x,d.y-hero.y)<34&&total()<9
 const d=(a,b)=>keys.has(a)||keys.has(b)?1:0;let x=d('KeyD','ArrowRight')-d('KeyA','ArrowLeft'),y=d('KeyS','ArrowDown')-d('KeyW','ArrowUp');
 if(dialog.length)x=y=0;magicWait-=dt;
 if(hero.act){const a=hero.act;a.t+=dt;if(a.name=='blk'){if(!keys.has('KeyK'))hero.act=null}else if(a.t>(LEN[a.name]||.8)&&a.name!='ko')hero.act=null;
-if(a.name=='mag'&&!a.shot){const d=heldFace();if(d!==null){a.face=d;hero.face=d}}if(a.name=='mag'&&!a.shot&&a.t>.3){a.shot=true;const[fx,fy]=DIR[a.face??hero.face];orbs.push({x:hero.x+fx*30,y:hero.y-32+fy*30,vx:fx*380,vy:fy*380,t:0})}}
+if(a.name=='mag'&&!a.shot&&a.t>.22){a.shot=true;const[fx,fy]=DIR[a.face],tier=magicTier();orbs.push({x:hero.x+fx*30,y:hero.y-32+fy*30,vx:fx*430,vy:fy*430,t:0,tier,face:a.face})}}
 if(busy('roll')){const[fx,fy]=DIR[hero.act.face],v=300*dt;if(canStand(hero.x+fx*v,hero.y))hero.x+=fx*v;if(canStand(hero.x,hero.y+fy*v))hero.y+=fy*v;x=y=0}
 if(busy('ko')||busy('blk')||busy('mag')||busy('burst')||busy('atk'))x=y=0;
-for(const o of orbs){o.t+=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(dg&&!dunStand(o.x,o.y+32))o.t=9;const e=enemies.find(e=>Math.hypot(e.x-o.x,e.y-(e.boss?45:30)-o.y)<(e.boss?70:34));if(e){hitFoe(e,3);o.t=9}}orbs=orbs.filter(o=>o.t<.9);hero.moving=!!(x||y);if(slash&&(slash.t-=dt)<0)slash=null;hurt-=dt;
+for(const o of orbs){o.t+=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(dg&&!dunStand(o.x,o.y+32))o.t=9;const e=enemies.find(e=>Math.hypot(e.x-o.x,e.y-(e.boss?45:30)-o.y)<(e.boss?70:34));if(e){hitFoe(e,magicPower(e),0,0,true);o.t=9}}orbs=orbs.filter(o=>o.t<.9);hero.moving=!!(x||y);if(slash&&(slash.t-=dt)<0)slash=null;hurt-=dt;
 if(hero.moving){const run=keys.has('ShiftLeft')||keys.has('ShiftRight'),v=(run?215:125)*dt/Math.hypot(x,y);
-if(canStand(hero.x+x*v,hero.y))hero.x+=x*v;if(canStand(hero.x,hero.y+y*v))hero.y+=y*v;hero.face=(x<0?1:x>0?3:y<0?0:2);hero.t+=dt*(run?14:9)}else hero.t=0;
+if(canStand(hero.x+x*v,hero.y))hero.x+=x*v;if(canStand(hero.x,hero.y+y*v))hero.y+=y*v;hero.face=x<0?1:x>0?3:y<0?0:2;hero.t+=dt*(run?14:9)}else hero.t=0;
 hero.idle=hero.moving?0:(hero.idle||0)+dt;
 for(const f of corpses)f.t+=dt;corpses=corpses.filter(f=>f.t<(f.type=='slime'?.6:1.2));
 if(!inside&&y<0&&Math.abs(hero.x-DOOR.x)<24&&hero.y>=DOOR.y&&hero.y<DOOR.y+12){back={x:DOOR.x,y:DOOR.y+22};inside='home';orbs=[];slash=null;Object.assign(hero,{x:336,y:452,face:0});return}
@@ -552,6 +548,7 @@ const COL={g:'#3faa4a',r:'#d8362f',y:'#f4c93a',n:'#7a5030',k:'#111',w:'#eef',s:'
 const H2=new Image();H2.src='hero2.png';
 function h2(row,f,flip){g.save();g.translate(Math.round(hero.x),Math.round(hero.y));if(flip)g.scale(-1,1);g.drawImage(looks(H2,0),f*120,row*92,120,92,-69,-101,138,106);g.restore()}
 function drawHero(){const ar=equip[6],sh=equip[3];
+if(busy('mag')){const c=MAGIC_COLORS[magicTier()],pulse=1+Math.sin(performance.now()/65)*.12;g.globalAlpha=.72;disc(g,c,hero.x,hero.y-44,25*pulse,3);g.globalAlpha=1;disc(g,'#fff6d8',hero.x,hero.y-44,8,3)}
 if(ar){g.strokeStyle=col(ar,6);g.lineWidth=3;g.beginPath();g.ellipse(hero.x,hero.y-2,24+Math.sin(performance.now()/250)*3,9,0,0,7);g.stroke()}
 if(sh&&hero.face==0)drawShield(sh);heroBody();if(sh&&hero.face!=0&&!busy('ko')&&!busy('roll'))drawShield(sh)}
 function drawShield(it){const x=hero.x+(hero.face==3?-20:hero.face==1?20:19),y=hero.y-36,poly=(c,k)=>{g.fillStyle=c;g.beginPath();g.moveTo(x-10*k,y-11*k);g.lineTo(x+10*k,y-11*k);g.lineTo(x+9*k,y+4*k);g.lineTo(x,y+13*k);g.lineTo(x-9*k,y+4*k);g.fill()};poly('#2a1a1c',1.2);poly('#d9b45b',1);poly(col(it,3),.72)}
@@ -560,10 +557,11 @@ function heroBody(){
   const sprinting=moving&&(keys.has('ShiftLeft')||keys.has('ShiftRight'));
   const sheet=moving?(sprinting?sprintImg:img):idle;
   const frames=5;
-  const frame=moving?(Math.floor(hero.t)%frames):(Math.floor((hero.idle||0)*4)%frames);
+  const frame=moving?((hero.t|0)%frames):((hero.idle||0)*4|0)%frames;
   box('#0003',hero.x-18,hero.y-4,36,8);
   if(sheet.complete&&sheet.width){
-    g.drawImage(sheet,frame*104,face*148,104,148,Math.round(hero.x-31),Math.round(hero.y-85),62,89);
+    const row=face===0?0:face===1?1:face===2?2:3;
+    g.drawImage(sheet,frame*104,row*148,104,148,Math.round(hero.x-31),Math.round(hero.y-85),62,89);
   }
   // Jihozlangan kiyimlar yangi qahramon sprite'i ustida ko'rinadi.
   const helmet=equip[0], armor=equip[1], gloves=equip[4], pants=equip[7];
@@ -673,7 +671,7 @@ for(const d of drops)list.push([d.y,()=>{disc(g,'#fff6a055',d.x,d.y-14,18,3);g.d
 for(let j=r0;j<=r1;j++)for(let c=c0;c<=c1;c++)if(map[ROWS-1-j][c]==7)list.push([(j+1)*S,()=>stone(c*S,j*S-18,S,66)]);
 for(const p of others)list.push([p.y,()=>{if(idle.width)g.drawImage(idle,0,p.face*148,104,148,p.x-31,p.y-80,62,88);g.fillStyle='#fff';g.font='bold 12px monospace';g.textAlign='center';g.fillText(p.name,p.x,p.y-84);g.textAlign='left'}]);
 for(const[c,r]of DUN){const q=at(c+.5,r);list.push([q.y-20,()=>{box('#26232f',q.x-40,q.y-70,80,86);box('#6d6a7c',q.x-34,q.y-64,68,12);box('#0b0910',q.x-24,q.y-46,48,62);g.fillStyle='#ffd84a';g.font='bold 13px monospace';g.textAlign='center';g.fillText('ZINDON',q.x,q.y-76);g.textAlign='left'}])}
-for(const o of orbs)list.push([o.y+32,()=>{disc(g,'#3fa9f555',o.x,o.y,18,3);disc(g,'#6fd0ff',o.x,o.y,12,3);disc(g,'#eafaff',o.x,o.y,6,3)}]);
+for(const o of orbs)list.push([o.y+32,()=>drawOrb(o)]);
 list.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
 for(const e of enemies)if(e.slam>0)slamRing(e);drawSky(cx,cy,W,H);
 if(slash&&slash.t>0){g.fillStyle='#fff8';g.beginPath();g.arc(slash.x,slash.y,24,0,7);g.fill()}g.restore()}
