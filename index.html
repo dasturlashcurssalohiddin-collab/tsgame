@@ -62,7 +62,7 @@ button{border:1px solid #fff8;background:#0007;color:#fff;border-radius:10px;fon
 <button data-k="ShiftLeft">Yugur</button><button data-k="KeyJ">Zarba<br>J</button>
 </div>
 <script>
-const S=48,COLS=128,ROWS=112,$=i=>document.getElementById(i);
+const S=48,COLS=192,ROWS=160,$=i=>document.getElementById(i);
 const cv=$('c'),g=cv.getContext('2d');
 const img=new Image();img.src='hero.png';const idle=new Image();idle.src='idle.png';
 // xarita: 0 o't, 1 yo'l, 2 suv, 3 daraxt, 4 uy. r=0 eng pastki qator
@@ -94,11 +94,13 @@ for(let c=4;c<=27;c++){map[0][c]=6;if(c!=15&&c!=16)map[5][c]=6}for(let r=1;r<5;r
 for(let r=1;r<111;r++)for(let c=63;c<127;c++)map[r][c]=0;
 for(let r=33;r<80;r++)for(let c=1;c<63;c++)map[r][c]=0;
 fill(31,32,33,79,1);fill(127,127,0,111,3);fill(64,127,0,0,3);fill(64,127,111,111,3);
-{let k=4242;const R=()=>(k=(k*16807)%2147483647)/2147483647,put=[];
-for(let i=0;i<14000;i++){const c=1+(R()*126|0),r=1+(R()*110|0),forest=r>=34&&r<79;
-if(!(forest||c>=65)||(c>=28&&c<=35)||put.some(([a,b])=>Math.hypot(a-c,b-r)<(forest?5.4:5.8)))continue;put.push([c,r]);map[r][c]=3}}
+{let k=4242;const R=()=>(k=(k*16807)%2147483647)/2147483647,bins=new Map();
+for(let i=0;i<6500;i++){const c=1+(R()*190|0),r=1+(R()*158|0),forest=r>=34&&r<159,rad=forest?5.4:5.8,bx=Math.floor(c/6),by=Math.floor(r/6);if(!(forest||c>=65)||(c>=28&&c<=35))continue;let near=false;for(let yy=by-1;yy<=by+1&&!near;yy++)for(let xx=bx-1;xx<=bx+1&&!near;xx++)for(const[a,b]of bins.get(xx+','+yy)||[])if(Math.hypot(a-c,b-r)<rad){near=true;break}if(near)continue;const key=bx+','+by;if(!bins.has(key))bins.set(key,[]);bins.get(key).push([c,r]);map[r][c]=3}}
+// O'rmon so'qmoqlari: g'orlar orasida burama yo'llar.
+function forestTrail(a,b,seed){let k=seed,rand=()=>((k=(k*16807)%2147483647)/2147483647),steps=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))*3,x=a[0],y=a[1];for(let i=0;i<=steps;i++){const t=i/steps,tx=a[0]+(b[0]-a[0])*t,ty=a[1]+(b[1]-a[1])*t;x+=(tx-x)*.55+(rand()-.5)*.7;y+=(ty-y)*.55+(rand()-.5)*.7;for(let w=-1;w<=1;w++)for(let h=-1;h<=1;h++){const c=Math.round(x)+w,r=Math.round(y)+h;if(r>33&&r<159&&c>1&&c<191&&map[r]?.[c]!==undefined)map[r][c]=1}}}
 // zindonlar: devorli toshloq maydon, janubida eshik
-const DUN=[[12,45],[48,66],[75,42],[100,68],[117,45]];
+const DUN=[[12,45],[48,66],[75,42],[100,68],[117,45],[140,45],[165,65],[180,95],[145,115],[170,140],[110,130],[78,115],[92,150],[130,85],[155,15],[178,25],[130,155],[90,15],[65,135],[185,125]];
+for(let i=1;i<DUN.length;i++)forestTrail(DUN[i-1],DUN[i],700+i*31);
 for(const[c,r]of DUN){fill(c-8,c+8,r-8,r+7,0);fill(c-6,c+6,r-5,r+5,7);fill(c-5,c+5,r-4,r+4,0);fill(c-1,c+1,r-5,r-5,0)}
 // dunyo koordinatasi: y pastga o'sadi
 const at=(c,r)=>({x:c*S,y:(ROWS-r)*S});
@@ -198,7 +200,7 @@ function hspr(n,x,y,flip){const[a,b,w,h,ax,ay]=CR[n],k=1.05;g.save();g.translate
 let orbs=[],magicWait=0;const LEN={heal:.8,burst:.8,atk:.36,mag:.6,roll:.45,hurt:.25,blk:9,ko:1.8};
 const act=(name)=>{hero.act={name,t:0,face:hero.face}};
 const busy=n=>hero.act&&(!n||hero.act.name==n);
-function damage(d){if(busy('roll')||busy('ko'))return;hurtWait=.6;if(busy('blk'))return;hp=Math.max(0,hp-d);hurt=.2;if(!busy('mag'))act('hurt');ui()}
+function damage(d){if(busy('roll')||busy('ko'))return;hurtWait=.6;if(busy('blk'))return;wearArmor();hp=Math.max(0,hp-d);hurt=.2;if(!busy('mag'))act('hurt');ui()}
 let burstWait=0,lastLv=1;
 function burst(){if(dialog.length||busy('ko')||busy('roll'))return;if(lv<50){dialog=[`Kuchli sehr 50-levelda ochiladi. Hozir: ${lv}.`];ui();return}if(performance.now()<burstWait)return;burstWait=performance.now()+12000;act('burst');for(const e of[...enemies])if(Math.hypot(e.x-hero.x,e.y-hero.y)<230)hitFoe(e,10,0,0)}
 function magic(){if(dialog.length||magicWait>0||busy('ko')||busy('roll'))return;magicWait=3;act('mag')}
@@ -206,12 +208,17 @@ function roll(){if(dialog.length||busy('ko')||busy('roll'))return;act('roll')}
 const MOB=new Image();MOB.src='mob.png';
 const GEAR=new Image();GEAR.src='gear.png';
 const SLOT=['Dubulg\'a','Sovut','Plash','Qalqon','Qo\'lqop/etik','Qurol','Artefakt','Shim'];
-let lv=1,xp=0,gear=[],equip={},clears=[0,0,0,0,0],dg=null,dead=[];
+let lv=1,xp=0,gear=[],equip={},clears=Array(DUN.length).fill(0),dg=null,dead=[];
+const MAX_LV=10000000000000, needXP=()=>lv;
+function itemDur(it){if(!it.maxDur){it.maxDur=Math.max(12,Math.round(30+it.lv*2));it.dur=it.maxDur}return it}
+function wear(it,n=1){itemDur(it);it.dur=Math.max(0,it.dur-n);if(it.dur===0){say(`${SLOT[it.k>34?7:it.k/5|0]} sinib ketdi!`);return false}return true}
+function wearWeapon(){const w=equip[5];if(w&&!wear(w))delete equip[5]}
+function wearArmor(){for(const sl of [0,1,2,3,4,6,7]){const it=equip[sl];if(it&&!wear(it))delete equip[sl]}}
 const rnd3=(a,b)=>a+(Math.random()*(b-a+1)|0),power=()=>lv+Object.values(equip).reduce((t,i)=>t+i.lv,0),mx=()=>100+(power()-1)*10,atk=()=>1+((power()-1)/3|0);
-function reward(e){const up=n=>{lv+=n;hp=mx()};if(e.type[0]!='m'){if(++xp%3==0)up(1);return}
-const give=(k,l)=>{gear.push({k,lv:l});return SLOT[k/5|0]+' LV'+l},t=e.tier||0;
-if(!e.big){up(rnd3(3,4));if(Math.random()<.35)say('Topildi: '+give(rnd3(0,39),rnd3(1,3)+t*2));return}
-const n=rnd3(10,26);up(n);gold+=100*(t+1);const got=[give(rnd3(0,34),rnd3(6,12)+t*5),give(rnd3(25,34),rnd3(8,15)+t*5)];
+function reward(e){const up=n=>{lv=Math.min(MAX_LV,lv+n);hp=mx()};if(e.boss||e.big){const bossLv=e.bossLv||Math.max(50,Math.min(MAX_LV,lv*2));const n=Math.max(1,Math.floor(Math.log10(bossLv+1)));up(n);gold+=100*(e.tier+1);const give=(k,l)=>{gear.push(itemDur({k,lv:l}));return SLOT[k/5|0]+' LV'+l};const got=[give(rnd3(0,34),Math.max(1,Math.floor(bossLv/10))),give(rnd3(25,34),Math.max(1,Math.floor(bossLv/8)))];if(dg){const d=dg.d;clears[d]++;dialog=[`Boss LV${bossLv} yengildi! +${n} LV. ${got.join(', ')}`,'Zindon yangilanadi: keyingi safar maxluqlar kuchliroq.'];if(clears[d]%5==0){dg.raid=d;dialog.push('XAVF! Maxluqlar zindondan chiqib, qishloq va shaharga hujum qildi!')}}return}
+// Har bir keyingi LV uchun aynan shu LV miqdorida oddiy maxluq o'ldiriladi.
+if(++xp>=needXP()){xp=0;up(1);say(`Yangi daraja! LV ${lv}`)}
+if(Math.random()<.12){const it=itemDur({k:rnd3(0,39),lv:Math.max(1,lv)});gear.push(it);say('Topildi: '+SLOT[it.k/5|0]+' LV'+it.lv)}
 if(dg){const d=dg.d;clears[d]++;dialog=[`Boss yengildi! +${n} LV. ${got.join(', ')}`,'Zindon yangilanadi: keyingi safar maxluqlar kuchliroq.'];if(clears[d]%5==0){dg.raid=d;dialog.push('XAVF! Maxluqlar zindondan chiqib, qishloq va shaharga hujum qildi!')}}}
 // ---------- zindon ichi ----------
 const DW=40,DH=40;
@@ -228,12 +235,14 @@ function dunStand(x,y){return[-12,12].every(a=>[-10,0].every(b=>dunTile(Math.flo
 const sees=(a,b)=>{if(!dg)return true;const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/20);for(let k=1;k<n;k++)if(dunTile((a.x+(b.x-a.x)*k/n)/S|0,(a.y-6+(b.y-a.y)*k/n)/S|0))return false;return true};
 // maxluq kuchi: zindon yangilanishi va qahramon LV ga qarab
 const scale=t=>({hp:(1+t*.35)*(1+(power()-1)/14),dmg:(1+t*.2)*(1+(power()-1)/22)});
+const bossLevel=()=>Math.max(50,Math.min(MAX_LV,Math.floor(lv*1.5)));
+const caveBossStats=()=>{const bl=bossLevel(),scale=Math.pow(bl/50,1.18);return{lv:bl,hp:Math.min(1e18,Math.round(220*scale)),dmg:Math.min(1e9,Math.round(28*Math.pow(bl/50,.58)))}};
 function dunMob(d,t,x,y,big){const k=scale(t),h=Math.round((big?220:24)*k.hp),e=foe(false,{x,y},'m'+(big?5+d:d));return Object.assign(e,{big,tier:t,hp:h,max:h,dmg:Math.round((big?28:16)*k.dmg)})}
 function dunEnter(){const d=DUN.findIndex(([c,r])=>{const q=at(c+.5,r);return Math.hypot(hero.x-q.x,hero.y-q.y)<28});if(d<0)return;
 const t=clears[d];dg={d,grid:makeMaze(d+1+t*5),seen:new Set(),back:{x:at(DUN[d][0]+.5,0).x,y:at(0,DUN[d][1]-2).y},enemies,drops};drops=[];orbs=[];corpses=[];
 const cells=[];for(let r=0;r<9;r++)for(let c=0;c<13;c++)if(!(r>6&&c>3&&c<9))cells.push([c,r]);
-enemies=[];for(let n=0;n<18&&cells.length;n++){const[c,r]=cells.splice(Math.random()*cells.length|0,1)[0];enemies.push(dunMob(d,t,(2+3*c)*S,(11+3*r)*S+20))}
-enemies.push(dunMob(d,t,20*S,4*S,true),dunMob(d,t,15*S,5*S),dunMob(d,t,25*S,5*S));
+enemies=[];const mobCount=rnd3(2,5);for(let n=0;n<mobCount&&cells.length;n++){const[c,r]=cells.splice(Math.random()*cells.length|0,1)[0];enemies.push(dunMob(d,t,(2+3*c)*S,(11+3*r)*S+20))}
+const bs=caveBossStats(),boss=dunMob(d,t,20*S,4*S,true);Object.assign(boss,{boss:true,bossLv:bs.lv,hp:bs.hp,max:bs.hp,dmg:bs.dmg});enemies.push(boss);
 Object.assign(hero,{x:20*S,y:39*S-4,face:0});say("Labirint: boss eng yuqoridagi zalda")}
 // boss: yerga zarba (qizil doira) va joni yarmida yordamchilar
 function bossAI(dt){for(const e of[...enemies]){if(!e.boss&&!e.big)continue;const n=Math.hypot(hero.x-e.x,hero.y-e.y);
@@ -251,7 +260,7 @@ else{box('#5d5a6e',x,y,S,S);box('#676478',x+2,y+2,44,44);if((i*7+j*13)%29==0){bo
 for(const e of enemies)list.push(foeItem(e));for(const d of drops)list.push([d.y,()=>g.drawImage(ITEMI,d.i*70,0,70,70,d.x-18,d.y-34,36,36)]);
 for(const o of orbs)list.push([o.y+32,()=>disc(g,'#6fd0ff',o.x,o.y,12,3)]);for(const e of enemies)if(e.slam>0)slamRing(e);list.push([hero.y,drawHero]);list.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());g.restore()}
 function slamRing(e){g.fillStyle=`rgba(255,40,30,${.15+(1-e.slam)*.35})`;g.strokeStyle='#ff5040';g.lineWidth=3;g.beginPath();g.ellipse(e.x,e.y,135,135,0,0,7);g.fill();g.stroke()}
-function hitFoe(e,n,fx,fy){e.hp-=n*atk();e.stun=.25;e.flash=.15;e.atk=0;if(e.hp<=0){slain++;if(!e.boss)drops.push({x:e.x,y:e.y,i:(e.type=='slime'?8:0)+(Math.random()**2*8|0)});enemies.splice(enemies.indexOf(e),1);reward(e);if(!e.boss&&e.type[0]!='m')corpses.push({type:e.type,x:e.x,y:e.y,t:0,left:e.left});
+function hitFoe(e,n,fx,fy){wearWeapon();e.hp-=n*atk();e.stun=.25;e.flash=.15;e.atk=0;if(e.hp<=0){slain++;if(!e.boss)drops.push({x:e.x,y:e.y,i:(e.type=='slime'?8:0)+(Math.random()**2*8|0)});enemies.splice(enemies.indexOf(e),1);reward(e);if(!e.boss&&e.type[0]!='m')corpses.push({type:e.type,x:e.x,y:e.y,t:0,left:e.left});
 if(e.boss){quest=4;dialog=["Ajdar yiqildi! Qishloq qutqarildi. G'ALABA!"]}else if(e.type!='slime'){kills++;if(quest==1&&kills>=5)quest=2}ui()}}
 const art2=new Image();art2.src='world.png';
 function spr(n,x,y,k,flip){const[a,b,w,h,ax,ay]=R[n];g.save();g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);g.drawImage(art2,a,b,w,h,-ax*k,-ay*k,w*k,h*k);g.restore()}
@@ -428,11 +437,11 @@ const items=[['pot','🧪',potions,'Dori: ichish']];if(cert)items.push(['cert','
 for(const[k,n]of Object.entries(bag)){if(!n)continue;const f=Object.values(FOOD).find(f=>f[0]==k);
 if(f){items.push([k,{Non:'🍞',Olma:'🍎',Baliq:'🐟'}[k]||'🍖',n,`${k}: yeyish`]);acts[k]=()=>{if(hp<mx()){hp=Math.min(mx(),hp+f[2]);bag[k]--;openBag()}else openBag("Joningiz to'la")}}
 else{items.push(['s'+k,`<span style="pointer-events:none;display:block;width:80%;aspect-ratio:1;background:url(items.png) ${k*100/15}% 0/1600% 100%"></span>`,n,SN[k]]);acts['s'+k]=()=>{if(inside=='guild'&&cert){bag[k]--;gold+=PRICE[k];openBag(`${SN[k]} sotildi: +${PRICE[k]} oltin`)}else openBag(`${SN[k]}: gildiyada ${PRICE[k]} oltin`)}}}
-gear.forEach((it,i)=>{const sl=it.k>34?7:it.k/5|0;items.push(['on'+i,icon(it),'LV'+it.lv,`${SLOT[sl]} LV${it.lv}: kiyish`]);acts['on'+i]=()=>{gear.splice(i,1);if(equip[sl])gear.push(equip[sl]);equip[sl]=it;openBag()}});
+gear.forEach((it,i)=>{const sl=it.k>34?7:it.k/5|0;itemDur(it);items.push(['on'+i,icon(it),`LV${it.lv} · ${it.dur}/${it.maxDur}`,`${SLOT[sl]} LV${it.lv}: kiyish · chidamlilik ${it.dur}/${it.maxDur}`]);acts['on'+i]=()=>{gear.splice(i,1);if(equip[sl])gear.push(equip[sl]);equip[sl]=it;openBag()}});
 const pages=Math.max(1,Math.ceil(items.length/28));page=Math.max(0,Math.min(page,pages-1));
 const cell=(a,x,y,w,h,W,inner,n,title)=>`<div data-a="${a}" title="${title}" style="position:absolute;left:${x/W*100}%;top:${y/4.52}%;width:${w/W*100}%;height:${h/4.52}%;display:flex;align-items:center;justify-content:center;font-size:7cqw;cursor:pointer">${inner}<b style="position:absolute;right:1px;bottom:0;font-size:3cqw;pointer-events:none">${n}</b></div>`;
 const box2=(img,cells)=>`<div style="position:relative;flex:1 1 300px;container-type:inline-size;line-height:1"><img src="${img}" style="display:block;width:100%">${cells}</div>`;
-let L='';for(const[sl,x,y]of[[0,159,115],[1,159,193],[7,159,270],[4,159,347],[5,402,135],[3,402,239],[2,250,388],[6,320,388]]){const it=equip[sl];if(it){L+=cell('off'+sl,x,y,61,61,595,icon(it),'LV'+it.lv,`${SLOT[sl]}: yechish`);acts['off'+sl]=()=>{gear.push(it);delete equip[sl];hp=Math.min(hp,mx());openBag()}}else if(sl==2||sl==6)L+=cell('',x,y,50,45,595,`<small style="font-size:2.4cqw">${SLOT[sl]}</small>`,'',SLOT[sl])}
+let L='';for(const[sl,x,y]of[[0,159,115],[1,159,193],[7,159,270],[4,159,347],[5,402,135],[3,402,239],[2,250,388],[6,320,388]]){const it=equip[sl];if(it){itemDur(it);L+=cell('off'+sl,x,y,61,61,595,icon(it),`LV${it.lv} · ${it.dur}/${it.maxDur}`,`${SLOT[sl]}: yechish · chidamlilik ${it.dur}/${it.maxDur}`);acts['off'+sl]=()=>{gear.push(it);delete equip[sl];hp=Math.min(hp,mx());openBag()}}else if(sl==2||sl==6)L+=cell('',x,y,50,45,595,`<small style="font-size:2.4cqw">${SLOT[sl]}</small>`,'',SLOT[sl])}
 L+=cell('',403,343,61,61,595,'🎒','',"Sumka");
 L+=cell('',236,128,150,252,595,'<canvas id="me" width="60" height="88" style="width:100%;pointer-events:none;background:#e6d5ae;border-radius:8px"></canvas>','','Qahramon');
 let R=cell('shut',549,20,32,30,596,'','','Yopish');items.slice(page*28,page*28+28).forEach(([a,ic,n,t],i)=>R+=cell(a,56+71.8*(i%7),100+76*(i/7|0),61,62,596,ic,n,t));
@@ -448,7 +457,7 @@ const slotOf=k=>k>34?7:k/5|0;
 function gearShop(who,note=''){const acts={},list=WARES[who];let h=`<b>${who}</b> • Oltin: ${gold}<br>`;
 list.forEach(([n,k,l,cost,c],i)=>{const sl=slotOf(k),it={k,lv:l,...(c?{c}:{})},on=equip[sl]&&equip[sl].k==k&&equip[sl].lv==l&&equip[sl].c==c;
 h+=`<div style="display:flex;align-items:center;gap:8px;border-top:1px solid #b99a55;padding:2px 0"><span style="width:14px;height:14px;border-radius:3px;border:1px solid #2c1712;background:${col(it,sl)}"></span><span style="flex:1">${n} <b>LV${l}</b></span>${on?'<b>Kiyilgan</b>':btn('w'+i,cost+' oltin')}</div>`;
-acts['w'+i]=()=>{if(gold<cost)return gearShop(who,'Oltin yetmaydi.');gold-=cost;if(equip[sl])gear.push(equip[sl]);equip[sl]=it;hp=Math.min(hp,mx());save();gearShop(who,n+' sotib olindi va kiyildi!')}});
+acts['w'+i]=()=>{if(gold<cost)return gearShop(who,'Oltin yetmaydi.');gold-=cost;if(equip[sl])gear.push(equip[sl]);equip[sl]=itemDur(it);hp=Math.min(hp,mx());save();gearShop(who,n+' sotib olindi va kiyildi!')}});
 panel(h+note,acts)}
 function showCert(){const c=cert;panel(`<h3 style="text-align:center;margin:0">Gildiya guvohnomasi</h3><canvas id="por" width="104" height="148" style="float:right;width:78px;height:111px;border:3px solid #b99a55"></canvas>Ism: <b>${esc(c.name)}</b><br>Kasb: <b>${esc(c.job)}</b><br>Unvon: <b>${rank()}</b><br>Sana: ${c.date}<br>Shahar: Uyg'onish shahri<br>Imzo: <i>${esc(c.sign)}</i><br>Qayd raqami: #${c.no}<br>Bajarilgan vazifalar: ${qn}<br>Gildiya ustasi: <i>Arslonbek</i>`);$('por').getContext('2d').drawImage(idle,0,296,104,148,0,0,104,148)}
 function guildDesk(){if(!cert){const i='style="width:100%;font:inherit;user-select:text;-webkit-user-select:text;padding:6px;box-sizing:border-box"';panel(`<h3 style="margin:0">Ro'yxatdan o'tish</h3>Ism<input id="fn" maxlength="24" ${i}>Kasb<select id="fj" ${i}><option>Jangchi</option><option>Kamonchi</option><option>Sehrgar</option></select>Imzo<input id="fs" maxlength="24" ${i}>`+btn('ok','Guvohnoma olish'),{ok:()=>{const name=$('fn').value.trim();if(!name)return $('fn').focus();cert={name,job:$('fj').value,sign:$('fs').value||name,date:new Date().toLocaleDateString('uz'),no:1000+Math.random()*9000|0};showCert()}});return}
@@ -457,10 +466,10 @@ panel(`<b>Gildiya, ${esc(cert.name)} (${rank()})</b><br>`+btn('sell',`Toshlarni 
 let gold=20,slain=0,guild=null;
 let corpses=[],hero,enemies,elder=at(33.6,17.1),quest,hp,potions,kills,dialog,attackWait,hurtWait,slash,hurt;
 const foe=(boss,p,type=boss?'boss':'gob')=>({boss,type,x:p.x,y:p.y,hp:boss?160:type=='slime'?4:11,max:boss?160:type=='slime'?4:11,atk:0,anim:Math.random(),left:false,stun:0,cool:0,flash:0});
-function reset(){clock=0;WALK.push(...dead.splice(0));lastLv=1;page=0;showMap=false;drops=[];dg=null;lv=1;xp=0;gear=[];equip={};clears=[0,0,0,0,0];bag={};drops=[];visited=new Set();cert=null;qn=0;house=false;gold=20;slain=0;guild=null;inside=false;orbs=[];magicWait=0;for(const a of[...ANIMALS])freeSpot(a);hero={...at(32,14.2),face:2,t:0,moving:false};quest=0;hp=mx();potions=3;kills=0;attackWait=hurtWait=hurt=0;slash=null;
+function reset(){clock=0;WALK.push(...dead.splice(0));lastLv=1;page=0;showMap=false;drops=[];dg=null;lv=1;xp=0;gear=[];equip={};clears=Array(DUN.length).fill(0);bag={};drops=[];visited=new Set();cert=null;qn=0;house=false;gold=20;slain=0;guild=null;inside=false;orbs=[];magicWait=0;for(const a of[...ANIMALS])freeSpot(a);hero={...at(32,14.2),face:2,t:0,moving:false};quest=0;hp=mx();potions=3;kills=0;attackWait=hurtWait=hurt=0;slash=null;
 enemies=spawnEnemies();corpses=[];
 dialog=["Qayerdaman? Hech narsa eslolmayapman...","Qishloqdagi oqsoqol bilan gaplashib ko'ray."];ui()}
-function ui(){if(lv>lastLv&&hero)hero.lvT=performance.now()+1200;lastLv=lv;setTimeout(()=>{if(guild!=null)$('goal').textContent=`Gildiya vazifasi: ${Math.min(10,slain-guild)}/10`+(slain-guild>=10?' (mukofotni oling)':'')});$('hp').textContent=`JON: ${hp} / ${mx()}`;$('lvl').textContent=`LV ${lv} • XP: ${xp%3} / 3  (+${power()-lv})`;$('xpfill').style.width=xp%3*100/3+'%';$('cPot').textContent=potions;$('cGold').textContent=gold;$('cGem').textContent=Object.entries(bag).reduce((t,[k,n])=>t+(PRICE[k]?n:0),0);$('fill').style.width=100*hp/mx()+'%';
+function ui(){if(lv>lastLv&&hero)hero.lvT=performance.now()+1200;lastLv=lv;setTimeout(()=>{if(guild!=null)$('goal').textContent=`Gildiya vazifasi: ${Math.min(10,slain-guild)}/10`+(slain-guild>=10?' (mukofotni oling)':'')});$('hp').textContent=`JON: ${hp} / ${mx()}`;$('lvl').textContent=`LV ${lv} • Maxluq: ${xp}/${needXP()} • Jihoz: chidamlilik`;$('xpfill').style.width=xp*100/Math.max(1,needXP())+'%';$('cPot').textContent=potions;$('cGold').textContent=gold;$('cGem').textContent=Object.entries(bag).reduce((t,[k,n])=>t+(PRICE[k]?n:0),0);$('fill').style.width=100*hp/mx()+'%';
 $('goal').textContent=["Oqsoqol bilan gaplashing (hassali chol)",SPAWNS.length?`Goblinlarni yenging (${kills}/5)`:"Qishloqni aylanib chiqing","Oqsoqol oldiga qayting","Yo'l oxiridagi ajdarni yenging","G'alaba!"][quest];
 const d=$('dlg');d.hidden=!dialog.length;if(dialog.length)d.textContent=dialog[0]+'  ▸'}
 function next(){dialog.shift();ui()}
@@ -517,7 +526,7 @@ if(!sees(e,hero)){}else if(n<reach){if(e.cool<=0){e.atk=.6;e.dealt=false;e.cool=
 else if(n<sight||(e.pack&&e.pack.alert>0&&n<sight*1.6)){const v=(e.boss?80:sl?52:e.big?92:98)*(e.enraged?1.35:1)*dt/n;if(canStand(e.x+dx*v,e.y))e.x+=dx*v;if(canStand(e.x,e.y+dy*v))e.y+=dy*v;e.moving=true;if(e.pack){e.pack.x=e.x-e.ox;e.pack.y=e.y-e.oy}}
 else if(e.pack){const tx=e.pack.x+e.ox-e.x,ty=e.pack.y+e.oy-e.y,d=Math.hypot(tx,ty);if(d>4){const v=Math.min(d,(sl?30:36)*dt)/d;if(canStand(e.x+tx*v,e.y))e.x+=tx*v;if(canStand(e.x,e.y+ty*v))e.y+=ty*v;e.moving=true;if(Math.abs(tx)>4)e.left=tx<0}}}
 if(hp<=0&&!busy('ko'))act('ko');
-if(busy('ko')&&hero.act.t>LEN.ko){hero.act=null;hp=mx();potions=Math.max(potions,3);if(dg)leave();Object.assign(hero,at(32,14.2));for(const e of enemies)if(e.boss){e.hp=e.max;e.enraged=false;e.slam=0;Object.assign(e,at(32,54))}dialog=["Siz yiqildingiz... lekin qishloqda o'zingizga keldingiz."];ui()}}
+if(busy('ko')&&hero.act.t>LEN.ko){hero.act=null;lv=Math.max(1,lv-1);xp=0;hp=mx();potions=Math.max(potions,3);if(dg)leave();Object.assign(hero,at(32,14.2));for(const e of enemies)if(e.boss){e.hp=e.max;e.enraged=false;e.slam=0;Object.assign(e,at(32,54))}dialog=[`Siz yiqildingiz... 1 LV yo'qotdingiz. Hozirgi daraja: ${lv}.`];ui()}}
 function box(c,x,y,w,h){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
 function sprite(art,col,x,y,px,white){const w=art[0].length;art.forEach((l,j)=>[...l].forEach((ch,i)=>{if(col[ch])box(white?'#fff':col[ch],x-w*px/2+i*px,y-(art.length-j)*px,px,px)}))}
 const GOB=["g..........g","gg.gggggg.gg",".gggggggggg.","..grggggrg..","..gggggggg..","...gkkkkg...","..nnnnnnnn..",".gnnnnnnnng.","...nnnnnn...","...gg..gg...","..ggg..ggg.."];
@@ -581,7 +590,7 @@ function foeItem(e){return[e.y,()=>{const sl=e.type=='slime';
 if(e.boss)sprite(DRA,COL,e.x,e.y,8,e.flash>0);else if(e.type[0]=='m'){const f=e.atk>0?Math.min(4,(.6-e.atk)*8|0):e.moving?(e.anim*5|0)%2:0,k=e.big?1.4:1.1;g.save();g.translate(e.x,e.y);if(e.left)g.scale(-1,1);g.globalAlpha=e.flash>0?.6:1;g.drawImage(MOB,f*170,e.type.slice(1)*110,170,110,-85*k,-108*k,170*k,110*k);g.restore()}else{box('#0003',e.x-18,e.y-4,36,8);const k=Math.min(5,(.6-e.atk)*10|0);
 const name=e.stun>0&&e.flash>-.1?(sl?'spop0':'ghurt0'):e.atk>0?(sl?'satk':'gatk')+k:(sl?'sbounce':'gwalk')+(e.moving||sl?(e.anim*8|0)%6:0);
 spr(name,e.x,e.y,1,e.left)}
-const bw=e.boss?100:36,top=e.y-(e.big?150:e.boss?92:sl?56:80);box('#000a',e.x-bw/2,top,bw,5);box('#e5484d',e.x-bw/2,top,bw*e.hp/e.max,5)}];}
+const bw=e.boss?100:36,top=e.y-(e.big?150:e.boss?92:sl?56:80);if(e.boss){g.fillStyle='#ffe08a';g.font='bold 12px monospace';g.textAlign='center';g.fillText('BOSS LV '+(e.bossLv||50),e.x,top-8);g.textAlign='left'}box('#000a',e.x-bw/2,top,bw,5);box('#e5484d',e.x-bw/2,top,bw*e.hp/e.max,5)}];}
 function draw(){scene();document.body.classList.toggle('map',showMap);if(!showMap){const z=cv.clientWidth/cv.width||1;drawOverlay(cv.width,cv.height,z)}}
 function scene(){const h0=Math.max(innerHeight,1),z=Math.min(1,Math.max(.7,Math.min(innerWidth,h0)/600)),W=Math.ceil(innerWidth/z),H=Math.ceil(h0/z);
 if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}g.imageSmoothingEnabled=false;box('#1d2a1a',0,0,W,H);
@@ -638,7 +647,7 @@ if(slash&&slash.t>0){g.fillStyle='#fff8';g.beginPath();g.arc(slash.x,slash.y,24,
 let last=0;function loop(t){const dt=Math.min((t-last)/1000,.05);last=t;update(dt);draw();requestAnimationFrame(loop)}
 let others=[],ws=null,uid=Math.random().toString(36).slice(2),cleared=[];
 const snap=()=>{const h=dg?dg.back:inside&&back?back:hero;return{t:Date.now(),uid,x:h.x,y:h.y,quest,hp,potions,kills,gold,slain,guild,bag,cert,qn,house,lv,xp,gear,equip,clears,clock,raid:(dg?dg.enemies:enemies).find(e=>e.raid)?.type.slice(1)??dg?.raid}};
-function restore(d){({uid,quest,hp,potions,kills,gold,slain,guild,bag,cert,qn,house}=d);bag=bag||{};inside=false;Object.assign(hero,{x:d.x,y:d.y});freeSpot(hero);dg=null;clock=d.clock||0;lv=d.lv||1;xp=d.xp||0;gear=d.gear||[];equip=d.equip||{};clears=d.clears||clears;hp=d.hp>0?Math.min(d.hp,mx()):mx();enemies=spawnEnemies();if(quest==3)enemies.push(foe(true,at(32,54)));if(d.raid!=null)startRaid(+d.raid);dialog=[];ui()}
+function restore(d){({uid,quest,hp,potions,kills,gold,slain,guild,bag,cert,qn,house}=d);bag=bag||{};inside=false;Object.assign(hero,{x:d.x,y:d.y});freeSpot(hero);dg=null;clock=d.clock||0;lv=d.lv||1;xp=d.xp||0;gear=d.gear||[];equip=d.equip||{};clears=d.clears||clears;while(clears.length<DUN.length)clears.push(0);gear.forEach(itemDur);Object.values(equip).forEach(itemDur);hp=d.hp>0?Math.min(d.hp,mx()):mx();enemies=spawnEnemies();if(quest==3)enemies.push(foe(true,at(32,54)));if(d.raid!=null)startRaid(+d.raid);dialog=[];ui()}
 function save(){const d=JSON.stringify(snap());try{localStorage.setItem('rpg',d)}catch{}window.webkit?.messageHandlers?.save?.postMessage(d);return d}
 function online(){if(!window.SERVER_WS&&location.port!='8080')return;ws=new WebSocket(window.SERVER_WS||'ws://'+location.host);let ready=false,timer;
 ws.onopen=()=>ws.send(JSON.stringify({hello:snap().uid,t:last0}));
