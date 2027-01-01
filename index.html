@@ -207,7 +207,7 @@ function damage(d){if(busy('roll')||busy('ko'))return;hurtWait=.6;if(busy('blk')
 let burstWait=0,lastLv=1;
 function burst(){if(dialog.length||busy('ko')||busy('roll'))return;if(lv<50){dialog=[`Kuchli sehr 50-levelda ochiladi. Hozir: ${lv}.`];ui();return}if(performance.now()<burstWait)return;burstWait=performance.now()+12000;act('burst');for(const e of[...enemies])if(Math.hypot(e.x-hero.x,e.y-hero.y)<230)hitFoe(e,10,0,0)}
 function heldFace(){const up=keys.has('KeyW')||keys.has('ArrowUp'),down=keys.has('KeyS')||keys.has('ArrowDown'),left=keys.has('KeyA')||keys.has('ArrowLeft'),right=keys.has('KeyD')||keys.has('ArrowRight');if(up&&!down)return 0;if(down&&!up)return 2;if(left&&!right)return 1;if(right&&!left)return 3;return null}
-function magic(){if(dialog.length||magicWait>0||busy('ko')||busy('roll'))return;const d=heldFace();if(d!==null)hero.face=d;magicWait=3;act('mag')}
+function magic(){if(dialog.length||magicWait>0||busy('ko')||busy('roll'))return;const d=heldFace();if(d!==null)hero.face=d;magicWait=3;act('mag');if(hero.act&&hero.act.name==='mag')hero.act.face=hero.face}
 function roll(){if(dialog.length||busy('ko')||busy('roll'))return;act('roll')}
 const MOB=new Image();MOB.src='mob.png';
 const GEAR=new Image();GEAR.src='gear.png';
@@ -506,7 +506,7 @@ for(const d of drops)if(!inside&&Math.hypot(d.x-hero.x,d.y-hero.y)<34&&total()<9
 const d=(a,b)=>keys.has(a)||keys.has(b)?1:0;let x=d('KeyD','ArrowRight')-d('KeyA','ArrowLeft'),y=d('KeyS','ArrowDown')-d('KeyW','ArrowUp');
 if(dialog.length)x=y=0;magicWait-=dt;
 if(hero.act){const a=hero.act;a.t+=dt;if(a.name=='blk'){if(!keys.has('KeyK'))hero.act=null}else if(a.t>(LEN[a.name]||.8)&&a.name!='ko')hero.act=null;
-if(a.name=='mag'&&!a.shot){const d=heldFace();if(d!==null){a.face=d;hero.face=d}}if(a.name=='mag'&&!a.shot&&a.t>.3){a.shot=true;const[fx,fy]=DIR[a.face];orbs.push({x:hero.x+fx*30,y:hero.y-32+fy*30,vx:fx*380,vy:fy*380,t:0})}}
+if(a.name=='mag'&&!a.shot){const d=heldFace();if(d!==null){a.face=d;hero.face=d}}if(a.name=='mag'&&!a.shot&&a.t>.3){a.shot=true;const[fx,fy]=DIR[a.face??hero.face];orbs.push({x:hero.x+fx*30,y:hero.y-32+fy*30,vx:fx*380,vy:fy*380,t:0})}}
 if(busy('roll')){const[fx,fy]=DIR[hero.act.face],v=300*dt;if(canStand(hero.x+fx*v,hero.y))hero.x+=fx*v;if(canStand(hero.x,hero.y+fy*v))hero.y+=fy*v;x=y=0}
 if(busy('ko')||busy('blk')||busy('mag')||busy('burst')||busy('atk'))x=y=0;
 for(const o of orbs){o.t+=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(dg&&!dunStand(o.x,o.y+32))o.t=9;const e=enemies.find(e=>Math.hypot(e.x-o.x,e.y-(e.boss?45:30)-o.y)<(e.boss?70:34));if(e){hitFoe(e,3);o.t=9}}orbs=orbs.filter(o=>o.t<.9);hero.moving=!!(x||y);if(slash&&(slash.t-=dt)<0)slash=null;hurt-=dt;
